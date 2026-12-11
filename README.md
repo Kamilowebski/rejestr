@@ -1,5 +1,7 @@
 # Rejestr maszyn
 
+[Uruchom aplikację](https://kamilowebski.github.io/rejestr/) · [Hub](https://kamilowebski.github.io/hub/) · [MIT](LICENSE)
+
 Ewidencja urządzeń sieciowych: hosty, adresy IP, lokalizacje, tagi i zależności między maszynami. Statyczna aplikacja (`index.html`, `app.js`, z Tailwind przez CDN), działa na GitHub Pages. Dane i ustawienia są w Supabase (logowanie e-mail + hasło), ustawienia dodatkowo cache'owane w `localStorage`.
 
 Adres: https://kamilowebski.github.io/rejestr/
@@ -67,3 +69,7 @@ Konta zakładasz ręcznie: Authentication → Users → Add user (zaznacz Auto C
 
 - Bez tabeli `user_settings` aplikacja działa, ale ustawienia zostają tylko w danej przeglądarce.
 - Okna edycji maszyny i ustawień nie zamykają się kliknięciem w tło, żeby nie stracić wpisanych danych.
+
+## Licencja
+
+Kod projektu jest dostępny na licencji [MIT](LICENSE). Dane użytkowników oraz infrastruktury nie są objęte licencją.
