@@ -267,7 +267,7 @@ function row(m, M, rev) {
     <td>${ips || '<span class="text-slate-400">—</span>'}</td>
     <td><div class="flex flex-wrap gap-1">${deps || '<span class="text-slate-400">—</span>'}</div></td>
     <td class="text-right whitespace-nowrap">${actions(m)}</td>
-  </tr>`;
+  </tr>` .replace(/(<td\b[^>]*>)([\s\S]*?)(<\/td>)/g, "$1<div class=\"registry-cell\" tabindex=\"0\">$2</div>$3");
 }
 
 
@@ -371,10 +371,6 @@ function render() {
   $("pageNumber").textContent = `Strona ${page} z ${totalPages}`;
   $("prevPage").disabled = page <= 1;
   $("nextPage").disabled = page >= totalPages;
-  $("metricMachines").textContent = db.length;
-  $("metricKey").textContent = db.filter(m => m.key).length;
-  $("metricLocations").textContent = locs.length;
-  $("metricDuplicates").textContent = dups.size;
   $("count").textContent = `${list.length} z ${db.length} maszyn` + (lf ? ` • lokalizacja: ${lf}` : "");
 }
 
@@ -501,7 +497,20 @@ function openTreeModal(id) {
 $("treeClose").onclick = () => $("treeModal").close();
 
 // widok: zalogowany (aplikacja + przyciski) albo logowanie
+function showSettingsPage(on) {
+  $("cfgModal").classList.toggle("hidden", !on);
+  $("appView").classList.toggle("hidden", on);
+  $("railMachines").classList.toggle("rail-active", !on);
+  $("railSettings").classList.toggle("rail-active", on);
+  if(on) { $("railMachines").removeAttribute("aria-current"); $("railSettings").setAttribute("aria-current","page"); } else { $("railSettings").removeAttribute("aria-current"); $("railMachines").setAttribute("aria-current","page"); }
+  window.scrollTo(0,0);
+}
+$("railMachines").addEventListener("click", e => { e.preventDefault(); if(currentUser) showSettingsPage(false); });
+function connection(state, text) { const el=$("connectionStatus"); el.dataset.state=state; el.textContent=text; }
+window.addEventListener("offline", () => connection("error","Brak internetu"));
+window.addEventListener("online", () => { if(currentUser) connection("waiting","Sieć dostępna — odśwież, aby sprawdzić bazę"); });
 function setSession(on) {
+  if(!on) { $("cfgModal").classList.add("hidden"); connection("waiting","Brak sesji"); }
   $("loginView").classList.toggle("hidden", on);
   $("appView").classList.toggle("hidden", !on);
   $("sessionActions").classList.toggle("hidden", !on);
@@ -548,7 +557,8 @@ async function saveSettingsToSupabase() {
 }
 
 async function loadDataFromSupabase() {
-  if (!supabaseClient) return;
+  if (!supabaseClient) { connection("error","Brak klienta Supabase"); return; }
+  connection("waiting","Łączenie z Supabase…");
   try {
     const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) { showLogin(); return; }
@@ -558,10 +568,12 @@ async function loadDataFromSupabase() {
     const { data, error } = await supabaseClient.from("machines").select("*");
     if (error) throw error;
     db = data || [];
+    connection("ok","Połączono · odczyt " + new Date().toLocaleTimeString("pl-PL"));
     await loadSettingsFromSupabase();
     render();
   } catch (e) {
     console.error(e);
+    connection("error","Błąd odczytu Supabase");
     toast("Błąd pobierania danych z chmury", 4000);
   }
 }
@@ -571,7 +583,8 @@ async function saveMachinesToSupabase(list) {
   if (!currentUser) { toast("Zaloguj się, aby zapisywać dane", 4000); return false; }
   list.forEach((o) => (o.user_id = currentUser.id));
   const { error } = await supabaseClient.from("machines").upsert(list);
-  if (error) { console.error(error); toast("Błąd zapisu w chmurze!", 4000); return false; }
+  if (error) { connection("error","Błąd zapisu Supabase"); console.error(error); toast("Błąd zapisu w chmurze!", 4000); return false; }
+  connection("ok","Połączono · zapis " + new Date().toLocaleTimeString("pl-PL"));
   return true;
 }
 const saveMachineToSupabase = (obj) => saveMachinesToSupabase([obj]);
@@ -580,7 +593,8 @@ async function deleteMachinesFromSupabase(ids) {
   if (!ids.length) return true;
   if (!currentUser) { toast("Zaloguj się, aby usuwać dane", 4000); return false; }
   const { error } = await supabaseClient.from("machines").delete().in("id", ids);
-  if (error) { console.error(error); toast("Błąd usuwania z chmury!", 4000); return false; }
+  if (error) { connection("error","Błąd usuwania Supabase"); console.error(error); toast("Błąd usuwania z chmury!", 4000); return false; }
+  connection("ok","Połączono · zapis " + new Date().toLocaleTimeString("pl-PL"));
   return true;
 }
 
@@ -893,7 +907,7 @@ $("cfgBtn").onclick = () => {
   $("cPort").value = cfg.vncPort;
   draftCmds = cfg.cmds.map((c) => ({ ...c })); renderCmds(); cfgPreview();
   draftCats = cfg.cats.map((c) => ({ ...c })); renderCats();
-  $("cfgModal").showModal();
+  showSettingsPage(true);
 };
 ["cPing", "cSsh", "cPort"].forEach((id) => ($(id).oninput = cfgPreview));
 $("catAdd").onclick = () => { if (!addDraftCat()) toast("Wpisz nazwę kategorii"); };
@@ -911,7 +925,7 @@ $("cList").onclick = (e) => {
   draftCmds.splice(+b.dataset.delcmd, 1);
   renderCmds();
 };
-$("cCancel").onclick = () => $("cfgModal").close();
+$("cCancel").onclick = () => showSettingsPage(false);
 $("cfgForm").onsubmit = (e) => {
   e.preventDefault();
   addDraftCmd();
@@ -940,7 +954,7 @@ $("cfgForm").onsubmit = (e) => {
   if (gone.size) { db.forEach((m) => { if (gone.has(m.type)) { m.type = "other"; changed.push(m); } }); }
   syncTypes();
   saveCfg();
-  $("cfgModal").close();
+  showSettingsPage(false);
   render();
   toast("Zapisano ustawienia");
   if (changed.length) saveMachinesToSupabase(changed);
@@ -1182,4 +1196,5 @@ if (supabaseClient) {
   loadDataFromSupabase();
 } else {
   $("warn").classList.remove("hidden");
+  connection("error","Brak klienta Supabase");
 }

@@ -58,9 +58,9 @@ Konta zakładasz ręcznie: Authentication → Users → Add user (zaznacz Auto C
 
 ## Wygląd na wzór LANwatch
 
-- Lewy pasek nawigacji z ikonami, kompaktowy inwentarz i podsumowanie maszyn.
+- Lewy pasek nawigacji z ikonami, kompaktowy inwentarz bez dashboardu, stała wysokość wierszy i osobny widok ustawień.
 - Grafitowy motyw ciemny oraz jasny, akcent szałwiowy; wybór motywu zapisywany lokalnie.
-- `layout.js` obsługuje motyw i skróty nawigacji, zachowując istniejące modale i logikę.
+- `layout.js` obsługuje motyw i skróty nawigacji, zachowując logikę aplikacji; stopka wskazuje wynik ostatniej operacji Supabase.
 - Na małych ekranach nawigacja przechodzi w wąski pasek ikon.
 
 ## Uwagi
