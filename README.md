@@ -56,15 +56,12 @@ create trigger machines_updated_at before update on public.machines
 
 Konta zakładasz ręcznie: Authentication → Users → Add user (zaznacz Auto Confirm User). Wyłącz też rejestrację nowych użytkowników. Klucz „publishable" w kodzie jest bezpieczny tylko przy włączonym RLS.
 
-## Wspólny wygląd (Rejestr, Todo, Diary)
+## Wygląd na wzór LANwatch
 
-Wszystkie strony korzystają z tego samego systemu:
-
-- tylko jasny motyw, tło `bg-page` (`#f4f7f9`), jeden akcent `blue-600`
-- kontener `max-w-7xl mx-auto px-4 py-8 space-y-6`, nagłówek z tytułem po lewej i akcjami po prawej
-- te same przyciski: główny (Dodaj, Zapisz), drugorzędny (Wyloguj, Anuluj), niebezpieczny (Usuń), ikony jako inline SVG
-- logowanie jako karta `max-w-md` na stronie, okna `max-w-[560px]`, potwierdzenie `max-w-[400px]`
-- przycisk huba (kwadraciki) w prawym górnym rogu na każdej stronie, ładowany z `hub/apps.js` do `<div id="hub-apps">`
+- Lewy pasek nawigacji z ikonami, kompaktowy inwentarz i podsumowanie maszyn.
+- Grafitowy motyw ciemny oraz jasny, akcent szałwiowy; wybór motywu zapisywany lokalnie.
+- `layout.js` obsługuje motyw i skróty nawigacji, zachowując istniejące modale i logikę.
+- Na małych ekranach nawigacja przechodzi w wąski pasek ikon.
 
 ## Uwagi
 

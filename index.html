@@ -7,8 +7,8 @@
 
 <meta name="description" content="Rejestr maszyn — lokalny spis urządzeń sieciowych z adresami IP, zależnościami, lokalizacjami i szybkimi komendami.">
 <meta name="author" content="Kamil Owębski">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f4f7f9">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f5f6f8">
 <meta name="apple-mobile-web-app-title" content="Rejestr">
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -27,16 +27,17 @@ tailwind.config = { theme: { extend: { colors: { page: '#f4f7f9' } } } };
 </head>
 <body class="min-h-screen bg-page text-sm text-slate-900 antialiased has-[dialog[open]]:overflow-hidden">
 
-<main class="mx-auto max-w-7xl space-y-6 px-4 py-8">
+<aside class="registry-rail" aria-label="Nawigacja główna"><a class="registry-brand" href="./" aria-label="Rejestr — strona główna"><span class="brand-mark">R</span><span class="rail-label">rejestr<span class="brand-mark">.</span></span></a><nav id="railSession" class="rail-nav hidden"><a href="#appView" class="rail-active" aria-current="page" title="Maszyny"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v6H3z M3 14h18v6H3z M6 7h1 M6 17h1"/></svg><span class="rail-label">Maszyny</span></a><button type="button" id="railPing" title="Ping — skrypty PowerShell" aria-label="Ping — skrypty PowerShell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span class="rail-label">Ping</span></button><button type="button" id="railSettings" title="Ustawienia" aria-label="Ustawienia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3 M12 18v3 M3 12h3 M18 12h3 M6 6l2 2 M16 16l2 2 M6 18l2-2 M16 8l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg><span class="rail-label">Ustawienia</span></button></nav><div class="rail-bottom"><button id="themeToggle" type="button" aria-label="Przełącz motyw" title="Przełącz motyw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9A7 7 0 0 1 12 3z"/></svg><span id="themeLabel" class="rail-label">Ciemny motyw</span></button><button id="railLogout" class="hidden" type="button" title="Wyloguj" aria-label="Wyloguj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H4V3h5 M10 12h11 M17 8l4 4-4 4"/></svg><span class="rail-label">Wyloguj</span></button></div></aside>
+<main class="registry-main space-y-6">
   <header class="flex flex-wrap items-start justify-between gap-4">
     <div class="min-w-0">
-      <h1 class="text-2xl font-semibold tracking-tight">Rejestr maszyn</h1>
+      <h1 class="text-2xl font-semibold tracking-tight">Maszyny</h1><p class="registry-subtitle">Ewidencja urządzeń, adresy IP i zależności w jednym miejscu.</p>
       <p id="count" class="text-sm text-slate-600"></p>
       <p id="userBox" class="mt-1 flex hidden items-center gap-1.5 text-xs text-slate-600"><span id="icoUser" class="shrink-0 text-slate-400"></span><span id="userEmail" class="min-w-0 truncate"></span></p>
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <div id="sessionActions" class="flex hidden flex-wrap items-center gap-2">
-        <button id="add" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60 border-blue-600 bg-blue-600 text-white shadow-sm hover:border-blue-700 hover:bg-blue-700"><span id="icoAdd"></span>Dodaj</button>
+        <button id="add" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60 border-blue-600 bg-blue-600 text-white shadow-sm hover:border-blue-700 hover:bg-blue-700"><span id="icoAdd"></span>Dodaj maszynę</button>
         <button id="pg" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60 border-slate-300 bg-white text-slate-900 hover:bg-slate-50" title="Skrypt PowerShell pingujący kluczowe maszyny"><span id="icoPg"></span><span class="hidden sm:inline">Ping</span></button>
         <button id="cfgBtn" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60 border-slate-300 bg-white text-slate-900 hover:bg-slate-50" title="Ustawienia"><span id="icoCfg"></span><span class="hidden sm:inline">Ustawienia</span></button>
         <button id="logoutBtn" class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-60 border-slate-300 bg-white text-slate-900 hover:bg-slate-50" title="Wyloguj"><span id="icoLogout"></span><span class="hidden sm:inline">Wyloguj</span></button>
@@ -68,8 +69,8 @@ tailwind.config = { theme: { extend: { colors: { page: '#f4f7f9' } } } };
     </form>
   </section>
 
-  <div id="appView" class="hidden space-y-6">
-  <section class="rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col gap-3 p-3 sm:p-4" aria-label="Wyszukiwanie i filtrowanie urządzeń">
+  <div id="appView" class="hidden space-y-6"><section class="registry-summary" aria-label="Podsumowanie rejestru"><div><span>Maszyny</span><strong id="metricMachines">0</strong></div><div><span>Sprzęt kluczowy</span><strong id="metricKey">0</strong></div><div><span>Lokalizacje</span><strong id="metricLocations">0</strong></div><div><span>Duplikaty IP</span><strong id="metricDuplicates">0</strong></div></section><h2 class="registry-heading">Inwentarz urządzeń</h2>
+  <section class="rounded-xl border border-slate-200 bg-white shadow-sm flex flex-col gap-3 p-3 sm:p-4" aria-label="Wyszukiwanie i filtrowanie urządzeń" id="registryFilters">
     <div class="grid grid-cols-1 items-end gap-3 sm:grid-cols-[minmax(220px,1fr)_minmax(150px,.7fr)_minmax(150px,.7fr)] min-[981px]:grid-cols-[minmax(260px,1fr)_minmax(170px,230px)_minmax(170px,210px)_auto]">
       <div class="min-w-0">
         <label class="mb-1.5 block text-[13px] font-medium text-slate-900" for="q">Szukaj</label>
@@ -293,5 +294,7 @@ tailwind.config = { theme: { extend: { colors: { page: '#f4f7f9' } } } };
 
 <div id="toast" class="pointer-events-none fixed bottom-6 left-1/2 z-[1000] max-w-[calc(100vw-2rem)] -translate-x-1/2 translate-y-4 rounded-lg bg-slate-900 px-4 py-2.5 text-sm text-white opacity-0 shadow-xl transition" role="status" aria-live="polite"></div>
 <script src="app.js" defer></script>
+<script src="layout.js" defer></script>
+<footer class="registry-footer">Rejestr · Ewidencja infrastruktury</footer>
 </body>
 </html>

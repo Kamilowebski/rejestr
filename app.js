@@ -371,6 +371,10 @@ function render() {
   $("pageNumber").textContent = `Strona ${page} z ${totalPages}`;
   $("prevPage").disabled = page <= 1;
   $("nextPage").disabled = page >= totalPages;
+  $("metricMachines").textContent = db.length;
+  $("metricKey").textContent = db.filter(m => m.key).length;
+  $("metricLocations").textContent = locs.length;
+  $("metricDuplicates").textContent = dups.size;
   $("count").textContent = `${list.length} z ${db.length} maszyn` + (lf ? ` • lokalizacja: ${lf}` : "");
 }
 
@@ -501,6 +505,8 @@ function setSession(on) {
   $("loginView").classList.toggle("hidden", on);
   $("appView").classList.toggle("hidden", !on);
   $("sessionActions").classList.toggle("hidden", !on);
+  $("railSession").classList.toggle("hidden", !on);
+  $("railLogout").classList.toggle("hidden", !on);
 }
 const showLogin = () => setSession(false);
 
