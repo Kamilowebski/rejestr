@@ -500,23 +500,21 @@ $("treeClose").onclick = () => $("treeModal").close();
 function showSettingsPage(on) {
   $("cfgModal").classList.toggle("hidden", !on);
   $("appView").classList.toggle("hidden", on);
-  $("railMachines").classList.add("rail-active");
-  $("railSettings").classList.toggle("rail-active", on);
-  $("railMachines").setAttribute("aria-current","page");
-  if(on) $("railSettings").setAttribute("aria-pressed","true"); else $("railSettings").setAttribute("aria-pressed","false");
+  $("cfgBtn").setAttribute("aria-pressed", String(on));
+  $("add").classList.toggle("hidden", on);
+  $("count").classList.toggle("hidden", on);
+  $("cfgBtn").querySelector("span:last-child").textContent = on ? "Maszyny" : "Ustawienia";
   window.scrollTo(0,0);
 }
-$("railMachines").addEventListener("click", e => { if(currentUser && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); showSettingsPage(false); } });
 function connection(state, text) { const el=$("connectionStatus"); el.dataset.state=state; el.textContent=text; }
 window.addEventListener("offline", () => connection("error","Brak internetu"));
 window.addEventListener("online", () => { if(currentUser) connection("waiting","Sieć dostępna — odśwież, aby sprawdzić bazę"); });
 function setSession(on) {
-  if(!on) { $("cfgModal").classList.add("hidden"); $("railSettings").classList.remove("rail-active"); $("railSettings").setAttribute("aria-pressed","false"); connection("waiting","Brak sesji"); }
+  if(!on) { $("cfgModal").classList.add("hidden"); $("cfgBtn").setAttribute("aria-pressed","false"); $("add").classList.remove("hidden"); $("count").classList.remove("hidden"); $("cfgBtn").querySelector("span:last-child").textContent="Ustawienia"; connection("waiting","Brak sesji"); }
   $("loginView").classList.toggle("hidden", on);
   $("appView").classList.toggle("hidden", !on);
   $("sessionActions").classList.toggle("hidden", !on);
-  $("railSession").classList.toggle("hidden", !on);
-  $("railLogout").classList.toggle("hidden", !on);
+
 }
 const showLogin = () => setSession(false);
 
@@ -898,6 +896,7 @@ function addDraftCmd() {
   return true;
 }
 $("cfgBtn").onclick = () => {
+  if (!$("cfgModal").classList.contains("hidden")) { showSettingsPage(false); return; }
   $("sPing").checked = cfg.show.ping;
   $("sVnc").checked = cfg.show.vnc;
   $("sWeb").checked = cfg.show.web;
