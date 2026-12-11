@@ -73,3 +73,5 @@ Konta zakładasz ręcznie: Authentication → Users → Add user (zaznacz Auto C
 ## Licencja
 
 Kod projektu jest dostępny na licencji [MIT](LICENSE). Dane użytkowników oraz infrastruktury nie są objęte licencją.
+
+Menu główne ma tę samą kolejność i nazwy aplikacji co Hub; akcje Ping i Ustawienia są wydzielone poniżej. Nawigacja między aplikacjami działa także bez zalogowania.

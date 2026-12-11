@@ -77,3 +77,6 @@ dialog::backdrop{background:#0009;backdrop-filter:none}
 
 /* Allow wheel events at cell boundaries to scroll the page. */
 #appView .registry-cell{overscroll-behavior-y:auto;overscroll-behavior-x:auto}
+
+/* Match Hub navigation; registry-only actions sit below the global links. */
+.registry-rail{overflow-y:auto}.registry-rail nav a{white-space:nowrap}.registry-rail .rail-label{overflow:hidden;text-overflow:ellipsis}.registry-rail .rail-local{border-top:1px solid var(--border);margin-top:8px;padding-top:8px}.registry-rail .rail-local button{white-space:nowrap}.registry-rail .rail-bottom{flex-shrink:0}.registry-rail .rail-nav{flex-shrink:0}

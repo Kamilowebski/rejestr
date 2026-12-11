@@ -500,17 +500,18 @@ $("treeClose").onclick = () => $("treeModal").close();
 function showSettingsPage(on) {
   $("cfgModal").classList.toggle("hidden", !on);
   $("appView").classList.toggle("hidden", on);
-  $("railMachines").classList.toggle("rail-active", !on);
+  $("railMachines").classList.add("rail-active");
   $("railSettings").classList.toggle("rail-active", on);
-  if(on) { $("railMachines").removeAttribute("aria-current"); $("railSettings").setAttribute("aria-current","page"); } else { $("railSettings").removeAttribute("aria-current"); $("railMachines").setAttribute("aria-current","page"); }
+  $("railMachines").setAttribute("aria-current","page");
+  if(on) $("railSettings").setAttribute("aria-pressed","true"); else $("railSettings").setAttribute("aria-pressed","false");
   window.scrollTo(0,0);
 }
-$("railMachines").addEventListener("click", e => { e.preventDefault(); if(currentUser) showSettingsPage(false); });
+$("railMachines").addEventListener("click", e => { if(currentUser && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) { e.preventDefault(); showSettingsPage(false); } });
 function connection(state, text) { const el=$("connectionStatus"); el.dataset.state=state; el.textContent=text; }
 window.addEventListener("offline", () => connection("error","Brak internetu"));
 window.addEventListener("online", () => { if(currentUser) connection("waiting","Sieć dostępna — odśwież, aby sprawdzić bazę"); });
 function setSession(on) {
-  if(!on) { $("cfgModal").classList.add("hidden"); connection("waiting","Brak sesji"); }
+  if(!on) { $("cfgModal").classList.add("hidden"); $("railSettings").classList.remove("rail-active"); $("railSettings").setAttribute("aria-pressed","false"); connection("waiting","Brak sesji"); }
   $("loginView").classList.toggle("hidden", on);
   $("appView").classList.toggle("hidden", !on);
   $("sessionActions").classList.toggle("hidden", !on);
