@@ -83,3 +83,44 @@ dialog::backdrop{background:#0009;backdrop-filter:none}
 
 /* The global Hub rail is identical across apps; registry actions live in the header. */
 #pg,#cfgBtn,#logoutBtn{display:inline-flex}#cfgBtn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent)}
+
+/* Expanded IP groups show every address in the table, with no nested scrollbar. */
+#appView table tbody tr.registry-row-expanded > td {
+  height:auto;
+  min-height:76px;
+  padding-top:10px;
+  padding-bottom:10px;
+  vertical-align:top;
+}
+#appView tr.registry-row-expanded .registry-cell {
+  height:auto;
+  min-height:0;
+  max-height:none;
+  overflow:visible;
+  align-content:start;
+}
+#appView tr.registry-row-expanded > td:first-child {
+  box-shadow:inset 3px 0 var(--accent);
+}
+#appView tr.registry-row-expanded {
+  background:var(--accent-soft);
+}
+#appView tr.registry-row-expanded .registry-ip-list {
+  gap:6px;
+}
+#appView tr.registry-row-expanded .registry-ip-list > span {
+  width:100%;
+  padding:4px 0;
+  border-bottom:1px solid var(--border);
+}
+#appView tr.registry-row-expanded .registry-ip-list > span:last-child {
+  border-bottom:0;
+}
+#appView tr.registry-row-expanded .registry-ip-list button {
+  max-width:100%;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #appView tr.registry-row-expanded .registry-ip-list > span {
+    animation:hub-reveal 160ms cubic-bezier(.2,.75,.25,1) both;
+  }
+}

@@ -213,9 +213,9 @@ function ipChips(m) {
   }).join("");
   const hiddenDup = !isOpen && all.slice(1).some((i) => dups.has(i.ip));
   const more = all.length > 1
-    ? `<button data-act="more" data-id="${m.id}" class="${bc(hiddenDup ?"warn" : "primary")}">${isOpen ? "zwiń" : "+" + (all.length - 1)}</button>`
+    ? `<button data-act="more" data-id="${m.id}" aria-expanded="${isOpen}" title="${isOpen ? "Zwiń adresy IP" : "Pokaż wszystkie adresy IP"}" class="${bc(hiddenDup ?"warn" : "primary")}">${isOpen ? "zwiń" : "+" + (all.length - 1)}</button>`
     : "";
-  return `<div class="flex ${isOpen ?"flex-col items-start" : "flex-wrap items-center"} gap-1">${chips}${more}${scanBtn}</div>`;
+  return `<div class="registry-ip-list flex ${isOpen ?"flex-col items-start" : "flex-wrap items-center"} gap-1">${isOpen ? `<div class="flex flex-wrap items-center gap-1">${more}${scanBtn}<span class="text-xs text-slate-600">${all.length} IP</span></div>${chips}` : `${chips}${more}${scanBtn}`}</div>`;
 }
 
 const depBtn = (d, arrow, cls) =>
@@ -257,14 +257,14 @@ const locBadge = (m) => m.location
 function row(m, M, rev) {
   const deps = depChips(m, M, rev);
   const ips = ipChips(m);
-  return `<tr>
+  return `<tr class="${open.has(m.id) ? "registry-row-expanded" : ""}">
     <td><div class="flex items-start gap-2">
       <span class="text-slate-400 mt-0.5">${svg(T(m)[1], "icon")}</span>
       <div class="min-w-0 flex-1">${nameBlock(m)}${tagChipsHtml(m)}${noteHtml(m, "mt-1")}</div>
     </div></td>
     <td class="text-slate-600">${esc(T(m)[0])}</td>
     <td>${locBadge(m) || '<span class="text-slate-400">—</span>'}</td>
-    <td>${ips || '<span class="text-slate-400">—</span>'}</td>
+    <td class="registry-ip-cell">${ips || '<span class="text-slate-400">—</span>'}</td>
     <td><div class="flex flex-wrap gap-1">${deps || '<span class="text-slate-400">—</span>'}</div></td>
     <td class="text-right whitespace-nowrap">${actions(m)}</td>
   </tr>` .replace(/(<td\b[^>]*>)([\s\S]*?)(<\/td>)/g, "$1<div class=\"registry-cell\" tabindex=\"0\">$2</div>$3");
